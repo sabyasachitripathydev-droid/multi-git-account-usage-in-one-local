@@ -1,0 +1,37 @@
+scenario: You were using a GitHub account A all along. all your previous repositories are connected to this account. even when you installed git and connected with GitHub, this old account was used. so in config, name, email etc data are of that old account's. 
+Now, in one of your new project, you are planning to utilize account B, your new GitHub account. you want to utilize this new account not only during pushing to remote, but for the commit record.
+
+1. see which GitHub user is pointed by the already existing SSH key for the default user-host combination git@github.com(if any ssh key is present at all):
+  ssh -T git@github.com
+2. create an SSH key using this:
+  ssh-keygen -t ed25519 -C "your new account's email"
+during this, you will be asked the file name where you want to keep this ssh key, use a different file name than what you already have.
+upon successful execution, two files will be generated your_given_name and your_given_name.pub at the location C:\Users\your_user_name\.ssh location
+
+3. create a config file at C:\Users\your_user_name\.ssh and map different user-host combinations to different accounts:
+Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_rsa
+
+Host github-new
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_new
+***the id_ed25519_new is the new file name for the new key, so that it does not collide with the previous one
+
+4. read the new SSH key using:cat C:\Users\aranax\.ssh\id_ed25519_new.pub
+copy the key and add it at your new github account(settings,SSH and GPG keys, new SSH key).
+
+5. change the user name and email for your current repo only using these commands:
+git config user.name "new name"
+git config user.email "new email"
+this will affect the owner details of the commits, so it is important to do it before utilizing the repo.
+
+7.it is important to change the host from git@github.com to your given host when you add the origin for remote.
+for example: for usage of your new account , you have set the username-host combination to be git@github-new, then during adding the origin, change the host properly like that. only if you do that, then during pushing anything to that repo, git will know which ssh to use using that config that you added.
+
+
+Important point:
+ a. Remember, we are using SSH here for the remote connection, not URL. This process may not work the same for URLs.
+ b. This process was applied for windows. procedure may vary for other OS.
